@@ -4,3 +4,4 @@ python-multipart
 Pillow
 PyMuPDF
 slowapi
+pillow-heif

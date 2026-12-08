@@ -2,7 +2,7 @@
 
 const API_URL = "https://fileflow-k3e6.onrender.com/convert";
 const MAX_SIZE = 10 * 1024 * 1024;
-const EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".pdf"];
+const EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".pdf", ".heic", ".heif", ".avif"];
 
 const $ = (id) => document.getElementById(id);
 const dropZone = $("dropZone");
@@ -121,7 +121,10 @@ convertBtn.addEventListener("click", async () => {
     const data = new FormData();
     data.append("file", selectedFile);
     data.append("output_format", formatSelect.value);
-    const response = await fetch(API_URL, { method: "POST", body: data });
+    const advanced = Number($("quality").value) !== 82 || formatSelect.value === "AVIF" ||
+      /\.(avif|heic|heif)$/i.test(selectedFile.name);
+    if (advanced) data.append("quality", $("quality").value);
+    const response = await fetch(advanced ? API_URL.replace("/convert", "/convert-advanced") : API_URL, { method: "POST", body: data });
 
     if (!response.ok) {
       let detail = `Conversion failed (HTTP ${response.status}).`;
@@ -145,7 +148,7 @@ convertBtn.addEventListener("click", async () => {
     const stem = selectedFile.name.replace(/\.[^.]+$/, "");
     resultFilename = `${stem}.${extension}`;
 
-    const image = !zipped && ["jpg", "png", "webp"].includes(extension);
+    const image = !zipped && ["jpg", "png", "webp", "avif"].includes(extension);
     if (image) {
       preview.src = blobUrl;
       preview.hidden = false;
@@ -172,3 +175,17 @@ downloadBtn.addEventListener("click", () => {
 });
 
 window.addEventListener("pagehide", clearResult);
+
+$("quality").addEventListener("input", () => {$("qualityNumber").textContent = $("quality").value;});
+$("goal").addEventListener("change", async () => {
+  if (!$("goal").value) {$("recommendReason").textContent="";return;}
+  const extension = selectedFile ? '.' + selectedFile.name.split('.').pop().toLowerCase() : '.jpg';
+  try {
+    const url = API_URL.replace('/convert','/recommend') + `?goal=${encodeURIComponent($("goal").value)}&extension=${encodeURIComponent(extension)}`;
+    const response=await fetch(url);
+    if (!response.ok) throw new Error('Recommendation unavailable');
+    const data=await response.json();
+    formatSelect.value=data.format; updateFormats();
+    $("recommendReason").textContent=data.reason;
+  } catch (_) {$("recommendReason").textContent='Could not load recommendation.';}
+});

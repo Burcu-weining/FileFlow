@@ -221,3 +221,19 @@ button:disabled {
         text-align: center;
     }
 }
+
+/* FileFlow Plus */
+.tool-tabs {display:flex;gap:8px;margin:26px 0 14px}
+.tool-tab {flex:1; padding:12px 8px;border:1px solid #d4cff7;border-radius:12px;background:#f8f6ff;color:#554ab6;cursor:pointer;font-weight:700}
+.tool-tab.active {background:#6556da;color:white}
+.tool-panel {padding:12px 0}
+.tool-panel h2 {font-size:21px}
+.tool-panel label,.extra-options label {display:block;margin:14px 0 7px;font-weight:650}
+.tool-panel input[type=file], .tool-panel input[type=number],.tool-panel input:not([type]) {display:block;width:100%;max-width:100%;padding:12px;border:1px solid #d7d4e7;border-radius:10px;background:#fff}
+.extra-options {margin-top:16px;background:#f9f8ff;padding:18px;border-radius:14px}
+.extra-options input[type=range] {width:100%}
+.feature-hint {font-size:13px;color:#70738c;line-height:1.5}
+.comparison {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.comparison img {max-width:100%;height:160px;object-fit:contain;border:1px solid #e2def7;border-radius:10px}
+.comparison h3 {font-size:14px}
+@media(max-width:600px){.tool-tabs{flex-wrap:wrap}.comparison{grid-template-columns:1fr}}

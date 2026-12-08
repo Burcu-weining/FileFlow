@@ -1,218 +1,262 @@
-# FileFlow — Chrome Extension
+> **FileFlow Plus extension preview:** The popup now includes a quality slider, Smart Convert format
+> suggestions, and optional HEIC/AVIF conversion. These use new API routes and will work against
+> the live domain only after the updated backend is deployed. Batch conversion and PDF merge/split
+> are available in the upgraded full website, not the popup.
 
-**A lightweight Chrome extension for converting images and PDFs directly from your browser toolbar.**
+> **FileFlow Plus developer preview:** This source package adds batch conversion, PDF tools,
+> compression, Smart Convert, and optional HEIC/AVIF support. See [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md)
+> for setup, limits, test status, and deployment precautions. The public live website may still
+> be running the older release until you deploy these changes.
 
-FileFlow is a Chrome Manifest V3 extension that connects to the existing FileFlow API. It allows users to select, convert, preview, and download files without opening a separate website.
+# FileFlow
 
-**[Try FileFlow Online](https://fileflow-k3e6.onrender.com/)**  
-**[View the FileFlow GitHub Repository](https://github.com/Burcu-weining/FileFlow)**
+**A desktop and web-based file converter built with Python, FastAPI, and PySide6.**
+
+Convert images and PDFs through a drag-and-drop interface, with file validation, automated testing, and resource protections.
+
+🌐 **[Try FileFlow Live](https://fileflow-k3e6.onrender.com/web/)**
 
 ## Overview
 
-The FileFlow Chrome Extension is part of the larger FileFlow project, which provides file conversion through a web application, a desktop application, and a browser extension.
+FileFlow is a file conversion application developed to provide a simple, accessible way to convert common image formats and PDF documents.
 
-The extension offers a convenient popup interface for everyday file conversions using the same Python-based conversion engine as the FileFlow website.
+The project includes two interfaces powered by shared Python conversion logic:
 
-**Current version:** v0.1.0 — Developer Preview
+- **Web application:** A responsive HTML, CSS, and JavaScript interface connected to a FastAPI backend.
+- **Desktop application:** A PySide6 interface for local conversion on macOS.
+
+FileFlow was developed as an independent software engineering portfolio project, covering application architecture, frontend development, backend APIs, automated testing, error handling, and cloud deployment.
 
 ## Features
 
-- Convert files directly from the Chrome toolbar.
-- Upload files using drag-and-drop or the file browser.
+### File Conversion
+
 - Convert between JPG, PNG, and WEBP.
-- Convert supported images to PDF.
-- Convert single-page PDFs to JPG or PNG.
-- Convert multi-page PDFs into ZIP archives.
-- Preview converted images before downloading.
-- Download converted files directly to your computer.
-- Remove and replace selected files.
-- Receive validation and conversion error messages.
-- Connect securely to the FileFlow API over HTTPS.
+- Convert images into PDF documents.
+- Convert single-page PDFs into JPG or PNG images.
+- Convert multi-page PDFs into downloadable ZIP archives containing images.
+- Preserve transparent image content with a white background when converting to JPG or PDF.
 
-## Supported File Formats
+### Web Application
 
-| Input Format | Available Output Formats |
+- Drag-and-drop file uploads.
+- Browse and select files.
+- Remove or replace selected files.
+- Choose output format.
+- Preview converted images directly in the browser.
+- Download converted files.
+- Display conversion errors and upload-limit messages.
+
+### Desktop Application
+
+- Native desktop interface built using PySide6.
+- Batch file selection and conversion.
+- Drag-and-drop support.
+- Progress tracking and conversion feedback.
+- macOS Finder Quick Action integration.
+- Standalone macOS application packaged using PyInstaller.
+
+### Reliability and Resource Protection
+
+- 10 MB upload limit.
+- 20-million-pixel image limit.
+- PDF page-count and rendering limits.
+- Temporary-file cleanup after conversion failures.
+- Output filename handling to reduce accidental overwriting.
+- 50 MB maximum output download.
+- Basic concurrency limiting.
+- API rate limiting with HTTP 429 responses.
+- Optional subprocess-based conversion timeout with HTTP 504 responses.
+
+These safeguards reduce common risks but do not constitute a complete security guarantee for untrusted uploads.
+
+## Supported Conversions
+
+| Input Format | Output Formats |
 |---|---|
 | JPG / JPEG | JPG, PNG, WEBP, PDF |
 | PNG | JPG, PNG, WEBP, PDF |
 | WEBP | JPG, PNG, WEBP, PDF |
 | PDF | JPG, PNG |
 
-**Note:** Multi-page PDF conversions produce a ZIP archive containing the converted images.
+Multi-page PDF conversions produce a ZIP archive.
 
-## Installation — Free Developer Version
+## Technology Stack
 
-The FileFlow Chrome Extension is currently available for manual installation through GitHub.
+| Component | Technologies |
+|---|---|
+| Backend | Python, FastAPI, Uvicorn |
+| Image processing | Pillow |
+| PDF processing | PyMuPDF |
+| Desktop application | PySide6 |
+| Frontend | HTML, CSS, JavaScript |
+| Testing | pytest, FastAPI TestClient |
+| Packaging | PyInstaller |
+| Deployment | GitHub, Render |
 
-You do not need to pay, create an account, or install Python.
-
-### Step 1 — Download FileFlow
-
-1. Open the [FileFlow GitHub Repository](https://github.com/Burcu-weining/FileFlow).
-2. Click the green **Code** button.
-3. Select **Download ZIP**.
-4. Extract the downloaded ZIP file.
-5. Open the extracted project folder and locate the `extension` folder.
-
-### Step 2 — Open Chrome Extensions
-
-1. Open Google Chrome.
-2. Enter `chrome://extensions` in the address bar.
-3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked**.
-
-### Step 3 — Install FileFlow
-
-1. Select the `extension` folder containing `manifest.json`.
-2. Confirm the folder selection.
-3. The FileFlow extension should appear in your extensions list.
-4. Click the puzzle-piece icon in Chrome's toolbar.
-5. Pin FileFlow for easy access.
-
-**Installation complete!** You can now access FileFlow directly from your browser toolbar.
-
-Developer mode is required because this version has not yet been published to the Chrome Web Store. Only install extensions from sources you trust.
-
-## How to Use
-
-1. Click the FileFlow extension icon in Chrome.
-2. Select or drag and drop a JPG, PNG, WEBP, or PDF file.
-3. Choose your desired output format.
-4. Click **Convert File**.
-5. Preview the result if the output is an image.
-6. Click **Download Converted File** to save it.
-
-**Important:** Keep the extension popup open while the conversion is running. Closing it clears the temporary popup state and any result that has not been downloaded.
-
-## How It Works
+## Architecture
 
 ```text
-Chrome Toolbar
-      |
-      v
-FileFlow Extension Popup
-(HTML / CSS / JavaScript)
-      |
-      | HTTPS file upload
-      v
-FileFlow FastAPI Backend
-(Hosted on Render)
-      |
-      +------------------+
-      |                  |
-      v                  v
-    Pillow             PyMuPDF
-      |                  |
-      v                  v
-Image / PDF Output   Image / ZIP Output
-      |
-      v
-Download to Browser
+                FileFlow
+                   |
+        +----------+----------+
+        |                     |
+   Web Interface        Desktop Interface
+   HTML / CSS / JS          PySide6
+        |                     |
+   FastAPI Backend            |
+        |                     |
+        +----------+----------+
+                   |
+           Conversion Engine
+                   |
+          +--------+--------+
+          |                 |
+        Pillow           PyMuPDF
+          |                 |
+     Image Output      PDF / ZIP Output
 ```
 
-The extension acts as a lightweight frontend. File conversion is performed by the existing FileFlow API rather than directly inside Chrome.
+The web and desktop interfaces share conversion logic to reduce duplication and keep output behavior consistent.
 
-**API endpoint:**
+## Getting Started
 
-`https://fileflow-k3e6.onrender.com/convert`
+### Requirements
 
-## Privacy and Security
+- Python 3.12
+- pip
+- Git
 
-FileFlow is an independent project currently under active development.
+### 1. Clone the Repository
 
-- Files selected for conversion are uploaded to the FileFlow server hosted on Render.
-- Files are processed in temporary server directories, which the application is designed to clean up after requests.
-- The extension requests host access only to the FileFlow Render domain.
-- No background scripts or remotely hosted JavaScript are required.
-- No additional Chrome API permissions are requested in the current version.
-- File uploads are limited to 10 MiB.
-- The backend includes file validation, rate limiting, conversion timeouts, and processing resource safeguards.
-- Downloaded results are handled through the browser.
+```bash
+git clone https://github.com/Burcu-weining/FileFlow.git
+cd FileFlow
+```
 
-**Privacy notice:** Do not upload confidential, sensitive, or private documents while the public service is still undergoing security and reliability testing.
+### 2. Create a Virtual Environment
 
-## Performance
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-FileFlow uses Render's free hosting tier.
+For Windows, use `.venv\Scripts\activate` instead of `source`.
 
-The backend may become inactive after a period without requests. As a result, the first conversion after inactivity may take longer while the server restarts.
+### 3. Install Web Application Dependencies
 
-Subsequent requests may be faster, depending on the file size, conversion format, and server availability.
+```bash
+python -m pip install -r requirements.txt
+```
 
-## Troubleshooting
+### 4. Start the Web Application
 
-### The extension does not appear in Chrome
+```bash
+python -m uvicorn api.server:app --reload
+```
 
-- Confirm that Developer mode is enabled.
-- Make sure you selected the folder containing `manifest.json`.
-- Open `chrome://extensions` and check for any installation errors.
+Open:
 
-### Conversion takes a long time
+http://127.0.0.1:8000/web/
 
-The Render server may be waking up after inactivity. Keep the popup open while the request completes.
+API documentation is available at:
 
-### Conversion fails
+http://127.0.0.1:8000/docs
 
-Check that:
+### 5. Run the Desktop Application
 
-- The file is JPG, JPEG, PNG, WEBP, or PDF.
-- The file is within the 10 MiB upload limit.
-- The selected output format is supported.
-- The FileFlow server is available.
+Install the desktop GUI dependency:
 
-Large or complex files may also exceed backend processing limits.
+```bash
+python -m pip install PySide6
+```
 
-### The downloaded file disappears
+Then start FileFlow:
 
-Converted results are kept temporarily in the popup. Download the file before closing the extension.
+```bash
+python -m app.interface
+```
 
-## Development
+The desktop application is currently developed and tested primarily on macOS.
 
-The extension source code is located in:
+## Testing
+
+FileFlow includes automated tests covering:
+
+- Image conversion.
+- PDF conversion.
+- Filename collision handling.
+- Unsupported and corrupted files.
+- Oversized uploads and images.
+- Cleanup after simulated conversion failures.
+- Server concurrency and output-size limits.
+- API rate limiting.
+- Simulated conversion timeouts.
+
+Run the test suite:
+
+```bash
+python -m pip install pytest httpx
+python -m pytest tests/ -v
+```
+
+At the latest local development checkpoint, **17 automated tests passed**, before adding the newer timeout test.
+
+## Deployment
+
+The web application is hosted on Render and connected to the GitHub repository.
+
+- **Live demo:** https://fileflow-k3e6.onrender.com/web/
+- **Health endpoint:** https://fileflow-k3e6.onrender.com/health
+
+The free hosting instance may take longer to respond after a period of inactivity.
+
+## Project Structure
 
 ```text
-extension/
-├── manifest.json
-├── popup.html
-├── popup.css
-├── popup.js
+FileFlow/
+├── api/
+│   ├── server.py
+│   └── conversion_worker.py
+├── app/
+│   ├── converter.py
+│   ├── pdf_converter.py
+│   ├── interface.py
+│   └── styles.py
+├── web/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+├── tests/
+├── assets/
+├── launcher.py
+├── requirements.txt
+├── start_server.sh
+├── Dockerfile
 └── README.md
 ```
 
-The extension is built using:
+## Screenshots
 
-- HTML
-- CSS
-- JavaScript
-- Chrome Extensions Manifest V3
-- Fetch API
-- FileFlow FastAPI backend
+### Web Application
 
-To test local changes:
+![FileFlow Web Application](screenshots/web.png)
 
-1. Edit the extension files in VS Code.
-2. Open `chrome://extensions`.
-3. Find FileFlow.
-4. Click **Reload**.
-5. Reopen the extension popup to test your changes.
+### Desktop Application
+
+![FileFlow Desktop Application](screenshots/desktop.png)
 
 ## Future Improvements
 
-- Custom Chrome toolbar icon.
-- Improved loading indicators and conversion progress feedback.
-- Automated browser-extension testing.
-- Better handling of inactive hosting servers.
+- Stronger process memory and CPU resource limits.
+- More comprehensive integration and security tests.
+- Improved responsive interface and user experience.
+- Windows desktop packaging.
+- Chrome browser extension.
 - Additional supported conversion formats.
-- Chrome Web Store publication.
 
 ## Project Status
 
-**Developer Preview — v0.1.0**
+**Active development — public web demo available.**
 
-The Chrome extension works through manual installation and connects to the publicly accessible FileFlow API.
-
-It has not yet been published to the Chrome Web Store and is not presented as a fully security-audited production application.
-
-Developed as part of the independent **FileFlow software engineering portfolio project**.
-
-[GitHub Repository](https://github.com/Burcu-weining/FileFlow) | [Live Web Application](https://fileflow-k3e6.onrender.com/)
+FileFlow is a portfolio project and remains under active development. Upload non-sensitive test files only while public-upload safeguards are being improved.

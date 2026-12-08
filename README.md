@@ -1,3 +1,8 @@
+> **FileFlow Plus developer preview:** This source package adds batch conversion, PDF tools,
+> compression, Smart Convert, and optional HEIC/AVIF support. See [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md)
+> for setup, limits, test status, and deployment precautions. The public live website may still
+> be running the older release until you deploy these changes.
+
 # FileFlow
 
 **A desktop and web-based file converter built with Python, FastAPI, and PySide6.**
