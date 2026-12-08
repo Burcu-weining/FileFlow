@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "FileFlow — File Converter",
+  "version": "0.1.0",
+  "description": "Convert JPG, PNG, WEBP, and PDF files directly from your Chrome toolbar.",
+  "action": {
+    "default_title": "FileFlow Converter",
+    "default_popup": "popup.html"
+  },
+  "host_permissions": [
+    "https://fileflow-k3e6.onrender.com/*"
+  ]
+}

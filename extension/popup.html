@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FileFlow</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="mark" aria-hidden="true">⇄</div>
+      <div><h1>FileFlow</h1><p>Convert files effortlessly.</p></div>
+    </header>
+
+    <section class="drop-zone" id="dropZone" aria-label="Select a file to convert">
+      <div class="upload-icon" aria-hidden="true">↑</div>
+      <strong>Drag &amp; drop a file</strong>
+      <span>or select one from your Mac</span>
+      <button id="browseBtn" type="button" class="browse">Browse files</button>
+      <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden>
+      <small>JPG · PNG · WEBP · PDF · Max 10 MB</small>
+    </section>
+
+    <div id="selectedRow" class="selected" hidden>
+      <span id="selectedName"></span>
+      <button id="removeBtn" type="button" class="remove">Remove</button>
+    </div>
+
+    <label for="formatSelect">Convert to</label>
+    <select id="formatSelect">
+      <option value="JPG">JPG</option>
+      <option value="PNG">PNG</option>
+      <option value="WEBP">WEBP</option>
+      <option value="PDF">PDF</option>
+    </select>
+    <button id="convertBtn" class="convert" type="button">Convert file</button>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="result" class="result" hidden>
+      <strong class="success">Conversion successful!</strong>
+      <img id="preview" alt="Converted image preview" hidden>
+      <p id="noPreview" hidden>Preview not available for PDF or ZIP files.</p>
+      <button id="downloadBtn" class="download" type="button">Download converted file</button>
+    </section>
+
+    <footer>
+      <a href="https://fileflow-k3e6.onrender.com/web/" target="_blank" rel="noopener noreferrer">Open full website ↗</a>
+      <small>Files are processed by FileFlow's online server.</small>
+    </footer>
+  </main>
+</body>
+</html>

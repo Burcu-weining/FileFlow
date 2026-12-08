@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { width: 360px; margin: 0; background: #f5f4ff; color: #222541; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+main { padding: 20px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; color: white; font-size: 25px; background: #6557dd; }
+h1 { margin: 0; font-size: 22px; }
+header p { margin: 3px 0 0; color: #767891; font-size: 12px; }
+.drop-zone { border: 2px dashed #b8b0ff; border-radius: 16px; background: #fcfbff; display: flex; flex-direction: column; gap: 9px; align-items: center; text-align: center; padding: 21px 10px; }
+.drop-zone.drag-over { background: #eae7ff; border-color: #6557dd; }
+.upload-icon { font-size: 37px; line-height: 1; color: #6557dd; }
+.drop-zone strong { font-size: 15px; }
+.drop-zone span { font-size: 12px; color: #777b95; }
+.drop-zone small { font-size: 11px; color: #7c7e97; margin-top: 4px; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+.browse { color: #5146bc; background: #e9e6ff; border: 0; border-radius: 10px; padding: 9px 15px; font-weight: 650; }
+.selected { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0; background: #eeecff; border-radius: 10px; padding: 10px; }
+.selected span { font-size: 12px; overflow-wrap: anywhere; min-width: 0; }
+.remove { border: 0; color: #af3451; background: transparent; font-size: 12px; font-weight: 650; }
+label { display: block; font-size: 13px; font-weight: 700; margin: 16px 0 8px; }
+select { width: 100%; background: white; color: #222541; border: 1px solid #d4d4ec; border-radius: 10px; padding: 12px; }
+.convert, .download { width: 100%; border: 0; border-radius: 11px; padding: 13px; color: white; background: #6557dd; font-weight: 700; }
+.convert { margin-top: 15px; }
+.convert:hover, .download:hover { background: #5344c6; }
+button:disabled, select:disabled { opacity: .6; cursor: not-allowed; }
+.status { font-size: 12px; line-height: 1.5; color: #b13c56; text-align: center; margin: 12px 0 0; }
+.status:empty { display: none; }
+.result { text-align: center; padding: 15px; margin-top: 14px; background: white; border-radius: 12px; }
+.success { color: #26844e; font-size: 14px; }
+#preview { max-width: 100%; max-height: 190px; object-fit: contain; display: block; margin: 12px auto; border-radius: 8px; }
+#noPreview { font-size: 12px; color: #797c95; }
+.download { margin-top: 12px; }
+footer { text-align: center; margin-top: 18px; display: flex; flex-direction: column; gap: 7px; }
+footer a { color: #5146bc; font-size: 12px; font-weight: 600; text-decoration: none; }
+footer small { font-size: 10px; color: #85879c; }

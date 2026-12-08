@@ -44,9 +44,11 @@ async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
 # Resource limits
 MAX_FILE_SIZE = 10 * 1024 * 1024
 MAX_OUTPUT_SIZE = 50 * 1024 * 1024
-MAX_CONCURRENT_CONVERSIONS = 2
 
-# Limit how many conversions can run at once
+MAX_CONCURRENT_CONVERSIONS = int(
+    os.getenv("FILEFLOW_MAX_CONVERSIONS", "2")
+)
+
 conversion_slots = BoundedSemaphore(
     MAX_CONCURRENT_CONVERSIONS
 )
@@ -141,13 +143,25 @@ def run_conversion(input_path, output_format):
             status_code=400,
             detail=message[:500]
         )
+        
+        
+    if result.returncode == 3:
+       raise HTTPException(
+        status_code=503,
+        detail=(
+            "Conversion exceeded available memory. "
+            "Please try a smaller file."
+        )
+    )
 
     if result.returncode != 0:
-        raise HTTPException(
-            status_code=500,
-            detail="Conversion failed unexpectedly."
+       raise HTTPException(
+        status_code=500,
+        detail=(
+            "Conversion could not be completed. "
+            "Please try a smaller file."
         )
-
+    )
     output_name = result.stdout.strip()
 
     if not output_name:
