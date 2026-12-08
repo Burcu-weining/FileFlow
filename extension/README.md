@@ -4,8 +4,8 @@
 
 FileFlow is a Chrome Manifest V3 extension that connects to the existing FileFlow API. It allows users to select, convert, preview, and download files without opening a separate website.
 
-🌐 **[Try FileFlow Online](https://fileflow-k3e6.onrender.com/)**  
-💻 **[View the FileFlow GitHub Repository](https://github.com/Burcu-weining/FileFlow)**
+**[Try FileFlow Online](https://fileflow-k3e6.onrender.com/)**  
+**[View the FileFlow GitHub Repository](https://github.com/Burcu-weining/FileFlow)**
 
 ## Overview
 
