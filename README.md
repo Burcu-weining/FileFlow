@@ -1,257 +1,212 @@
-> **FileFlow Plus developer preview:** This source package adds batch conversion, PDF tools,
-> compression, Smart Convert, and optional HEIC/AVIF support. See [UPGRADE_GUIDE.md](UPGRADE_GUIDE.md)
-> for setup, limits, test status, and deployment precautions. The public live website may still
-> be running the older release until you deploy these changes.
-
 # FileFlow
 
-**A desktop and web-based file converter built with Python, FastAPI, and PySide6.**
+**Convert images and PDFs from the web, desktop, or Chrome toolbar.**
 
-Convert images and PDFs through a drag-and-drop interface, with file validation, automated testing, and resource protections.
+FileFlow is an independently developed file-conversion project built with **Python, FastAPI, PySide6, HTML, CSS, and JavaScript**. It combines everyday image conversion with batch processing, PDF tools, adjustable image quality, and format recommendations in one project.
 
-🌐 **[Try FileFlow Live](https://fileflow-k3e6.onrender.com/web/)**
+**[Open the FileFlow website](https://fileflow-k3e6.onrender.com/)** · **[Windows preview downloads](https://github.com/Burcu-weining/FileFlow/releases)** · **[Source code](https://github.com/Burcu-weining/FileFlow)**
 
-## Overview
+> **Project status:** Active development. The live website may run an earlier deployment until the latest code is merged and deployed. HEIC/AVIF support also depends on the codecs available in the running environment. Please use non-sensitive test files while the public upload service is being evaluated.
 
-FileFlow is a file conversion application developed to provide a simple, accessible way to convert common image formats and PDF documents.
+## What FileFlow can do
 
-The project includes two interfaces powered by shared Python conversion logic:
+### Image conversion and optimization
 
-- **Web application:** A responsive HTML, CSS, and JavaScript interface connected to a FastAPI backend.
-- **Desktop application:** A PySide6 interface for local conversion on macOS.
+- Convert between **JPG/JPEG, PNG, and WEBP**, and convert supported images into **PDF**.
+- Export **AVIF** images using an environment with AVIF encoding support; HEIC/HEIF images are supported as *inputs* when `pillow-heif` is installed.
+- Adjust **JPG, WEBP, and AVIF** output quality (20–95).
+- Optionally request a **target file size** for lossy image formats. The target is best-effort, **not guaranteed**.
+- Use **Smart Convert** to recommend an output format for smaller size, preserved decoded-pixel quality, transparency, or document sharing.
+- Compare original and converted image previews, and view file-size information in the web interface.
 
-FileFlow was developed as an independent software engineering portfolio project, covering application architecture, frontend development, backend APIs, automated testing, error handling, and cloud deployment.
+### Batch conversion (web application)
 
-## Features
+- Select **up to five images** and convert them in one operation.
+- Download the outputs together in a **ZIP archive**.
+- Server-side batch limits are **10 MiB per file** and **20 MiB total**.
+- Batch conversion supports image inputs, not PDF inputs.
 
-### File Conversion
+### PDF conversion and tools (web application)
 
-- Convert between JPG, PNG, and WEBP.
-- Convert images into PDF documents.
-- Convert single-page PDFs into JPG or PNG images.
-- Convert multi-page PDFs into downloadable ZIP archives containing images.
-- Preserve transparent image content with a white background when converting to JPG or PDF.
+- Convert a **single-page PDF** to PNG or JPG.
+- Convert a **multi-page PDF** into a ZIP of page images (up to 20 pages for the original PDF-to-image converter).
+- **Merge** 2–5 PDFs (up to 40 pages combined).
+- **Split** a PDF into individual PDFs, packaged as a ZIP (up to 20 pages).
+- **Extract** selected pages into a new PDF, using selections such as `1,3-5`.
+- **Rotate** PDF pages by 90°, 180°, or 270°.
+- Password-protected PDFs are not supported.
 
-### Web Application
+## Available interfaces
 
-- Drag-and-drop file uploads.
-- Browse and select files.
-- Remove or replace selected files.
-- Choose output format.
-- Preview converted images directly in the browser.
-- Download converted files.
-- Display conversion errors and upload-limit messages.
+| Platform | What it offers | Status |
+|---|---|---|
+| **Website** | Single-file conversion, previews, batch conversion, image optimization, Smart Convert, PDF tools | Public demo; latest upgrades require deployment |
+| **macOS desktop** | PySide6 interface, drag-and-drop, multi-file queue, progress tracking, local conversion | Built and tested locally |
+| **Windows desktop** | Packaged executable with automated startup and conversion smoke tests | [Preview release](https://github.com/Burcu-weining/FileFlow/releases); interactive Windows testing pending |
+| **Chrome extension** | Single-file conversion, preview, download, quality controls, Smart Convert recommendations | Manual installation from this repository; not in the Chrome Web Store |
 
-### Desktop Application
+The desktop interface uses the original image/PDF conversion engine; the advanced batch and PDF toolkit are currently features of the web interface.
 
-- Native desktop interface built using PySide6.
-- Batch file selection and conversion.
-- Drag-and-drop support.
-- Progress tracking and conversion feedback.
-- macOS Finder Quick Action integration.
-- Standalone macOS application packaged using PyInstaller.
+## Supported file formats
 
-### Reliability and Resource Protection
-
-- 10 MB upload limit.
-- 20-million-pixel image limit.
-- PDF page-count and rendering limits.
-- Temporary-file cleanup after conversion failures.
-- Output filename handling to reduce accidental overwriting.
-- 50 MB maximum output download.
-- Basic concurrency limiting.
-- API rate limiting with HTTP 429 responses.
-- Optional subprocess-based conversion timeout with HTTP 504 responses.
-
-These safeguards reduce common risks but do not constitute a complete security guarantee for untrusted uploads.
-
-## Supported Conversions
-
-| Input Format | Output Formats |
+| Input | Output / operation |
 |---|---|
-| JPG / JPEG | JPG, PNG, WEBP, PDF |
-| PNG | JPG, PNG, WEBP, PDF |
-| WEBP | JPG, PNG, WEBP, PDF |
-| PDF | JPG, PNG |
+| JPG / JPEG, PNG, WEBP | JPG, PNG, WEBP, PDF; AVIF when supported |
+| HEIC / HEIF | JPG, PNG, WEBP, PDF; AVIF when supported |
+| AVIF | JPG, PNG, WEBP, PDF; AVIF when supported |
+| PDF | JPG or PNG page images; merge, split, extract, rotate in PDF Tools |
 
-Multi-page PDF conversions produce a ZIP archive.
+**Notes:** HEIC/HEIF is currently an input format, not an output format. AVIF requires compatible Pillow codecs. JPG and PDF do not preserve transparency; transparent image pixels are composited onto white when converting to those formats. SVG, DOCX, PPTX, video, and audio conversion are not currently included.
 
-## Technology Stack
+## Screenshots
 
-| Component | Technologies |
-|---|---|
-| Backend | Python, FastAPI, Uvicorn |
-| Image processing | Pillow |
-| PDF processing | PyMuPDF |
-| Desktop application | PySide6 |
-| Frontend | HTML, CSS, JavaScript |
-| Testing | pytest, FastAPI TestClient |
-| Packaging | PyInstaller |
-| Deployment | GitHub, Render |
+### Web application
 
-## Architecture
+![FileFlow web interface](screenshots/web.png)
 
-```text
-                FileFlow
-                   |
-        +----------+----------+
-        |                     |
-   Web Interface        Desktop Interface
-   HTML / CSS / JS          PySide6
-        |                     |
-   FastAPI Backend            |
-        |                     |
-        +----------+----------+
-                   |
-           Conversion Engine
-                   |
-          +--------+--------+
-          |                 |
-        Pillow           PyMuPDF
-          |                 |
-     Image Output      PDF / ZIP Output
-```
+### Desktop application
 
-The web and desktop interfaces share conversion logic to reduce duplication and keep output behavior consistent.
+![FileFlow desktop interface](screenshots/desktop.png)
 
-## Getting Started
+## Use the web application
 
-### Requirements
+Visit **[FileFlow](https://fileflow-k3e6.onrender.com/)**.
 
-- Python 3.12
-- pip
-- Git
+1. Choose **Convert**, **Batch**, or **PDF Tools**.
+2. Select the file(s) and the desired output or operation.
+3. For image conversion, optionally set image quality, a target file size, or a Smart Convert goal.
+4. Run the conversion, inspect the result when preview is available, and download the output.
 
-### 1. Clone the Repository
+The service uses Render's free tier, so the first request after inactivity can be slower while the server starts. File size, rate, processing-time, and resource limits apply.
+
+## Install the Chrome extension (free, manually)
+
+The extension uses **Chrome Manifest V3** and communicates with the FileFlow API over HTTPS. It does **not** require the Chrome Web Store or a paid account for manual installation.
+
+1. Open the [FileFlow repository](https://github.com/Burcu-weining/FileFlow).
+2. Select **Code → Download ZIP** and unzip the repository.
+3. Open Google Chrome and navigate to `chrome://extensions`.
+4. Enable **Developer mode** in the upper-right corner.
+5. Click **Load unpacked** and select the **`extension`** folder containing `manifest.json`.
+6. Use Chrome's puzzle-piece Extensions menu to **pin FileFlow** to the toolbar.
+7. Click the FileFlow icon, select a supported file, choose an output format, and press **Convert file**.
+8. Preview and download the result **before closing the popup**; closing it clears its temporary state.
+
+**Extension scope:** Single-file conversion, image-quality adjustment, Smart Convert recommendations, and download. For **batch conversion and PDF merge/split/extract/rotate**, open the full website using the link in the popup.
+
+**Privacy note:** Files selected in the extension are uploaded to `https://fileflow-k3e6.onrender.com/convert` or the appropriate advanced API endpoint. Avoid confidential or sensitive files while the service is in active development. The extension requests host access only to the FileFlow Render domain.
+
+To reload after changing extension source code, visit `chrome://extensions` and click **Reload** on the FileFlow card.
+
+## Run FileFlow locally
+
+**Requirements:** Python 3.12 recommended and Git.
 
 ```bash
 git clone https://github.com/Burcu-weining/FileFlow.git
 cd FileFlow
-```
-
-### 2. Create a Virtual Environment
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-For Windows, use `.venv\Scripts\activate` instead of `source`.
-
-### 3. Install Web Application Dependencies
-
-```bash
 python -m pip install -r requirements.txt
-```
-
-### 4. Start the Web Application
-
-```bash
 python -m uvicorn api.server:app --reload
 ```
 
-Open:
+Open `http://127.0.0.1:8000/` or `http://127.0.0.1:8000/web/`. Interactive API documentation is at `http://127.0.0.1:8000/docs`.
 
-http://127.0.0.1:8000/web/
+On Windows, activate the environment with `.venv\Scripts\activate` instead.
 
-API documentation is available at:
-
-http://127.0.0.1:8000/docs
-
-### 5. Run the Desktop Application
-
-Install the desktop GUI dependency:
+### Run the desktop interface
 
 ```bash
 python -m pip install PySide6
-```
-
-Then start FileFlow:
-
-```bash
 python -m app.interface
 ```
 
-The desktop application is currently developed and tested primarily on macOS.
+The packaged Windows preview is also available under [GitHub Releases](https://github.com/Burcu-weining/FileFlow/releases). Extract the complete ZIP and keep `FileFlow.exe` beside its `_internal` directory. No separate Python installation is needed to run the packaged executable on Windows.
+
+## API endpoints
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | Redirect to the website |
+| `GET /health` | Health check |
+| `POST /convert` | Original image/PDF conversion |
+| `POST /convert-advanced` | Single-image conversion with quality and optional target size |
+| `POST /convert-batch` | Batch image conversion to ZIP |
+| `POST /pdf-tools` | Merge, split, extract, or rotate PDFs |
+| `GET /recommend` | Explainable output-format suggestion |
+
+## Architecture and technologies
+
+```text
+Browser / Chrome extension         Desktop app (PySide6)
+          |                                  |
+          v                                  v
+   FastAPI endpoints                Original local converter
+          |
+   Bounded worker subprocesses
+          |
+   +------+------------------+
+   |                         |
+Image engine (Pillow)       PDF engine (PyMuPDF)
+   |                         |
+HEIC (pillow-heif)          PDF tools / page export
+   |                         |
+   +----------+--------------+
+              |
+       Images / PDFs / ZIPs
+```
+
+**Stack:** Python, FastAPI, Uvicorn, Pillow, optional HEIC/AVIF codecs, PyMuPDF, PySide6, HTML, CSS, JavaScript, Chrome Manifest V3, pytest, PyInstaller, GitHub Actions, and Render.
+
+## Reliability and limits
+
+The project includes validation for supported formats and file sizes, image pixel-count limits, PDF page-count limits, temporary-file cleanup, output-size checks, basic concurrency limiting, rate limiting, conversion timeouts, and Linux subprocess resource limits.
+
+The standard hosted endpoint has a **10 MiB upload limit**, and converted downloads are limited to **50 MiB**. Advanced batch/PDF tools have additional count and combined-size limits. These safeguards reduce common resource problems but are **not a complete security audit** or guarantee against malicious documents.
 
 ## Testing
 
-FileFlow includes automated tests covering:
-
-- Image conversion.
-- PDF conversion.
-- Filename collision handling.
-- Unsupported and corrupted files.
-- Oversized uploads and images.
-- Cleanup after simulated conversion failures.
-- Server concurrency and output-size limits.
-- API rate limiting.
-- Simulated conversion timeouts.
-
-Run the test suite:
+The repository contains automated tests for image/PDF conversion, error handling, file-size limits, cleanup, rate limiting, and timeouts, plus Windows packaged-app smoke tests in GitHub Actions.
 
 ```bash
-python -m pip install pytest httpx
+python -m pip install pytest httpx PySide6
 python -m pytest tests/ -v
 ```
 
-At the latest local development checkpoint, **17 automated tests passed**, before adding the newer timeout test.
+Automated tests of the Windows executable have covered GUI initialization and representative JPG, PNG, PDF, and ZIP conversions. **Interactive Windows GUI behavior is not yet fully verified.** Run the full local test suite and check advanced features before deploying new changes to Render.
 
-## Deployment
-
-The web application is hosted on Render and connected to the GitHub repository.
-
-- **Live demo:** https://fileflow-k3e6.onrender.com/web/
-- **Health endpoint:** https://fileflow-k3e6.onrender.com/health
-
-The free hosting instance may take longer to respond after a period of inactivity.
-
-## Project Structure
+## Project structure
 
 ```text
 FileFlow/
-├── api/
-│   ├── server.py
-│   └── conversion_worker.py
-├── app/
-│   ├── converter.py
-│   ├── pdf_converter.py
-│   ├── interface.py
-│   └── styles.py
-├── web/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── tests/
-├── assets/
-├── launcher.py
+├── .github/workflows/       # Windows build and automated smoke tests
+├── api/                     # FastAPI routes, subprocess workers, resource controls
+├── app/                     # Conversion engine, PDF tools, desktop interface
+├── assets/                  # Application icons
+├── extension/               # Chrome Manifest V3 popup
+│   ├── manifest.json
+│   ├── popup.html
+│   ├── popup.css
+│   └── popup.js
+├── screenshots/             # README screenshots
+├── tests/                   # Automated tests
+├── web/                     # Website HTML/CSS/JavaScript
+├── launcher.py              # Desktop entry point and smoke tests
 ├── requirements.txt
-├── start_server.sh
 ├── Dockerfile
 └── README.md
 ```
 
-## Screenshots
+## Future improvements
 
-### Web Application
+- Finish broader security, memory, and deployment tests for the advanced operations.
+- Add SVG support after reviewing safe SVG processing.
+- Add batch processing and PDF tools to the Chrome extension.
+- Add a browser right-click conversion feature.
+- Expand automated browser and Windows GUI testing.
+- Consider Chrome Web Store publication.
 
-![FileFlow Web Application](screenshots/web.png)
+## Development status
 
-### Desktop Application
-
-![FileFlow Desktop Application](screenshots/desktop.png)
-
-## Future Improvements
-
-- Stronger process memory and CPU resource limits.
-- More comprehensive integration and security tests.
-- Improved responsive interface and user experience.
-- Windows desktop packaging.
-- Chrome browser extension.
-- Additional supported conversion formats.
-
-## Project Status
-
-**Active development — public web demo available.**
-
-FileFlow is a portfolio project and remains under active development. Upload non-sensitive test files only while public-upload safeguards are being improved.
+**FileFlow is an actively developed portfolio project.** The web application is public, the Windows download is labeled as a preview, and the Chrome extension can be installed manually from the repository. New features are available in the source code but should be tested and deployed before being advertised as available on the live service.
