@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 from fastapi import Request
+from api.request_limits import UploadBodyLimitMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
@@ -26,6 +27,7 @@ from api.upload_validation import validate_upload_signature, InvalidFileContent
 
 # Create the FileFlow API
 app = FastAPI(title="FileFlow API")
+app.add_middleware(UploadBodyLimitMiddleware)
 # Rate limiting for conversion requests
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
