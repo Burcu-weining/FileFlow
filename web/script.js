@@ -18,15 +18,19 @@ const noPreviewMessage = document.getElementById("noPreviewMessage");
 const downloadButton = document.getElementById("downloadButton");
 
 const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
-const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".pdf"];
+const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".pdf", ".heic", ".heif", ".avif"];
 
 let selectedFile = null;
 let resultUrl = null;
 let converting = false;
+let originalUrl = null;
 
 
 function clearResult() {
     resultSection.hidden = true;
+    document.getElementById("comparison").hidden = true;
+    document.getElementById("resultStats").textContent = "";
+    if (originalUrl) { URL.revokeObjectURL(originalUrl); originalUrl = null; }
     previewContainer.hidden = true;
     noPreviewMessage.hidden = true;
     resultPreview.removeAttribute("src");
@@ -44,9 +48,7 @@ function updateFormatOptions() {
         selectedFile.name.toLowerCase().endsWith(".pdf");
 
     for (const option of outputFormat.options) {
-        option.disabled = Boolean(
-            isPdf && !["JPG", "PNG"].includes(option.value)
-        );
+        option.disabled = Boolean(isPdf && !["JPG", "PNG"].includes(option.value));
     }
 
     if (isPdf && !["JPG", "PNG"].includes(outputFormat.value)) {
@@ -157,12 +159,30 @@ convertButton.addEventListener("click", async () => {
     convertButton.textContent = "Converting...";
     statusMessage.textContent = "Converting your file...";
 
+    const quality = Number(document.getElementById("quality").value);
+    const targetText = document.getElementById("targetKb").value.trim();
+    const advanced = quality !== 82 || targetText !== "" ||
+        /\.(avif|heic|heif)$/i.test(selectedFile.name) || outputFormat.value === "AVIF";
+    if (targetText && !["JPG", "WEBP", "AVIF"].includes(outputFormat.value)) {
+        statusMessage.textContent = "Size targets work with JPG, WEBP, or AVIF only.";
+        converting = false;
+        convertButton.disabled = false;
+        removeButton.disabled = false;
+        outputFormat.disabled = false;
+        browseButton.disabled = false;
+        convertButton.textContent = "Convert File";
+        return;
+    }
     const formData = new FormData();
     formData.append("file", selectedFile);
     formData.append("output_format", outputFormat.value);
+    if (advanced) {
+        formData.append("quality", String(quality));
+        if (targetText) formData.append("target_kb", targetText);
+    }
 
     try {
-        const response = await fetch("/convert", {
+        const response = await fetch(advanced ? "/convert-advanced" : "/convert", {
             method: "POST",
             body: formData
         });
@@ -202,7 +222,7 @@ convertButton.addEventListener("click", async () => {
         downloadButton.download = downloadName;
 
         const isImage = !isZip &&
-            ["jpg", "jpeg", "png", "webp"].includes(extension);
+            ["jpg", "jpeg", "png", "webp", "avif"].includes(extension);
 
         if (isImage) {
             resultPreview.src = resultUrl;
@@ -211,6 +231,18 @@ convertButton.addEventListener("click", async () => {
             noPreviewMessage.hidden = false;
         }
 
+        const originalSize = selectedFile.size;
+        const convertedSize = blob.size;
+        const change = ((convertedSize - originalSize) / originalSize * 100).toFixed(1);
+        document.getElementById("resultStats").textContent =
+            `Original ${(originalSize/1024).toFixed(1)} KB → Result ${(convertedSize/1024).toFixed(1)} KB (${Number(change)>0?"+":""}${change}%)`;
+        if (isImage && /\.(jpg|jpeg|png|webp|avif)$/i.test(selectedFile.name)) {
+            originalUrl = URL.createObjectURL(selectedFile);
+            document.getElementById("originalPreview").src = originalUrl;
+            document.getElementById("comparePreview").src = resultUrl;
+            document.getElementById("comparison").hidden = false;
+            previewContainer.hidden = true;
+        }
         resultSection.hidden = false;
         statusMessage.textContent = "";
 
@@ -227,3 +259,64 @@ convertButton.addEventListener("click", async () => {
         convertButton.textContent = "Convert File";
     }
 });
+
+
+// Extra FileFlow tools: operate against the same hosted FastAPI origin.
+const $ff = id => document.getElementById(id);
+$ff('quality').addEventListener('input', () => {$ff('qualityValue').textContent = $ff('quality').value;});
+for (const tab of document.querySelectorAll('.tool-tab')) {
+  tab.addEventListener('click', () => {
+    for (const other of document.querySelectorAll('.tool-tab')) other.classList.toggle('active', other===tab);
+    for (const panel of document.querySelectorAll('.tool-panel')) panel.hidden = panel.id !== tab.dataset.panel;
+    clearResult(); statusMessage.textContent = '';
+  });
+}
+$ff('smartGoal').addEventListener('change', async () => {
+  if (!$ff('smartGoal').value) { $ff('smartReason').textContent = ''; return; }
+  const ext = selectedFile ? '.' + selectedFile.name.split('.').pop().toLowerCase() : '.jpg';
+  const res = await fetch(`/recommend?goal=${encodeURIComponent($ff('smartGoal').value)}&extension=${encodeURIComponent(ext)}`);
+  if (res.ok) {
+    const data = await res.json();
+    outputFormat.value = data.format;
+    updateFormatOptions();
+    $ff('smartReason').textContent = `${data.format}: ${data.reason}`;
+    clearResult();
+  }
+});
+$ff('pdfOperation').addEventListener('change', () => {
+  const op=$ff('pdfOperation').value;
+  $ff('pageSelection').hidden = op !== 'extract';
+  $ff('rotationSelection').hidden = op !== 'rotate';
+  $ff('pdfFiles').multiple = op === 'merge';
+});
+$ff('pdfOperation').dispatchEvent(new Event('change'));
+async function advancedUpload(endpoint, files, extras, button) {
+  if (!files.length) { statusMessage.textContent = 'Select files first.'; return; }
+  if (files.length > 5 || files.some(f => f.size > 10*1024*1024) ||
+      files.reduce((sum,f)=>sum+f.size,0)>20*1024*1024) {
+    statusMessage.textContent = 'Maximum 5 files, 10 MB each, 20 MB combined.';return;
+  }
+  clearResult(); button.disabled=true; statusMessage.textContent='Processing… The free server may be waking up.';
+  const data=new FormData();
+  files.forEach(f=>data.append('files',f));
+  for (const [k,v] of Object.entries(extras)) if (v!=='' && v!==null) data.append(k,String(v));
+  try {
+    const response=await fetch(endpoint,{method:'POST',body:data});
+    if (!response.ok) {
+      const detail=await response.json().catch(()=>({detail:`Server error ${response.status}`}));
+      throw new Error(detail.detail || 'Conversion failed.');
+    }
+    const blob=await response.blob();
+    resultUrl=URL.createObjectURL(blob);
+    const extension=response.headers.get('content-type')?.includes('zip')?'zip':'pdf';
+    downloadButton.href=resultUrl;
+    downloadButton.download=endpoint==='/convert-batch'?'fileflow_batch.zip':`fileflow_${extras.operation}.${extension}`;
+    noPreview.hidden=false; resultSection.hidden=false;
+    $ff('resultStats').textContent=`Result ${(blob.size/1024).toFixed(1)} KB`;
+    statusMessage.textContent='';
+  } catch(err) {statusMessage.textContent=err.message;} finally {button.disabled=false;}
+}
+$ff('batchConvert').addEventListener('click',()=>advancedUpload(
+  '/convert-batch',Array.from($ff('batchFiles').files),{output_format:$ff('batchFormat').value,quality:$ff('quality').value,target_kb:$ff('targetKb').value},$ff('batchConvert')));
+$ff('pdfRun').addEventListener('click',()=>advancedUpload(
+  '/pdf-tools',Array.from($ff('pdfFiles').files),{operation:$ff('pdfOperation').value,pages:$ff('pdfPages').value,rotation:$ff('pdfRotation').value},$ff('pdfRun')));

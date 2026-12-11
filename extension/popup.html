@@ -19,8 +19,8 @@
       <strong>Drag &amp; drop a file</strong>
       <span>or select one from your Mac</span>
       <button id="browseBtn" type="button" class="browse">Browse files</button>
-      <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" hidden>
-      <small>JPG · PNG · WEBP · PDF · Max 10 MB</small>
+      <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.heic,.heif,.avif" hidden>
+      <small>JPG · PNG · WEBP · PDF · HEIC · AVIF · Max 10 MB</small>
     </section>
 
     <div id="selectedRow" class="selected" hidden>
@@ -34,7 +34,13 @@
       <option value="PNG">PNG</option>
       <option value="WEBP">WEBP</option>
       <option value="PDF">PDF</option>
+      <option value="AVIF">AVIF</option>
     </select>
+    <label for="quality">Image quality: <span id="qualityNumber">82</span>%</label>
+    <input id="quality" type="range" min="20" max="95" value="82" style="width:100%">
+    <label for="goal">Smart recommendation</label>
+    <select id="goal"><option value="">Manual format</option><option value="small">Smaller size</option><option value="quality">Lossless quality</option><option value="transparency">Transparency</option><option value="document">Document</option></select>
+    <p id="recommendReason" class="status"></p>
     <button id="convertBtn" class="convert" type="button">Convert file</button>
     <p id="status" class="status" role="status" aria-live="polite"></p>
 

@@ -1,0 +1,40 @@
+FileFlow — Advanced Features Restore Patch
+===========================================
+
+This ZIP contains only the files needed to restore the advanced conversion features.
+It is based on the FileFlow-main (2).zip that you uploaded and the previous upgrade code.
+
+It DOES NOT include or replace your unified README.md, Git files, Windows workflow,
+desktop application, or Chrome extension manifest.
+
+Included features:
+- Image conversion quality / compression controls; Smart Convert recommendations
+- Optional HEIC/HEIF and AVIF handling (depends on installed codecs)
+- Up to 5 images per web batch, resulting in ZIP
+- PDF merge/split/extract/rotate
+- Before-and-after previews on the web interface
+- Chrome popup supports image quality controls and more formats
+
+IMPORTANT: You will overwrite the named files listed below; make a backup first.
+
+Mac / VS Code instructions:
+1. In Finder, duplicate your ~/fileflow folder for backup, or create a backup commit.
+2. Extract THIS ZIP to a separate folder on your Mac.
+3. Copy folders `app`, `api`, `web`, `tests`, `extension` and file `requirements.txt`
+   from the extracted patch into your EXISTING ~/fileflow folder. Choose Merge/Replace
+   for matching files; NEVER replace your whole project folder or its .git directory.
+4. In VS Code terminal:
+     cd ~/fileflow
+     source .venv/bin/activate
+     python -m pip install -r requirements.txt
+     python -m pytest tests/ -v
+     python -m uvicorn api.server:app --reload
+5. Open http://127.0.0.1:8000/web/ and test single, batch, and PDF operations.
+6. Re-test your Chrome extension. Reload it at chrome://extensions after changes.
+7. Only once everything works, commit to a feature branch and open a PR against main.
+   That prevents an automatic Render deployment before testing.
+
+This patch has NOT undergone full production security auditing. The advanced endpoints
+need content-based validation, error sanitization, and a complete API/security test pass
+before you promote them to public users. Preserve the currently working live service
+until those checks are complete.

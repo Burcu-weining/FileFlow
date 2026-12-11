@@ -27,11 +27,11 @@
             <input
                 type="file"
                 id="fileInput"
-                accept=".jpg,.jpeg,.png,.webp,.pdf"
+                accept=".jpg,.jpeg,.png,.webp,.pdf,.heic,.heif,.avif"
                 hidden
             >
 
-            <p class="file-hint">JPG, PNG, WEBP, PDF · Max 10 MB</p>
+            <p class="file-hint">JPG, PNG, WEBP, PDF, HEIC, AVIF · Max 10 MB</p>
         </section>
 
         <div id="selectedFile" class="selected-file" hidden>
@@ -41,6 +41,12 @@
             </button>
         </div>
 
+        <nav class="tool-tabs" aria-label="FileFlow tools">
+            <button class="tool-tab active" type="button" data-panel="singlePanel">Convert</button>
+            <button class="tool-tab" type="button" data-panel="batchPanel">Batch</button>
+            <button class="tool-tab" type="button" data-panel="pdfPanel">PDF Tools</button>
+        </nav>
+        <div id="singlePanel" class="tool-panel">
         <div class="format-section">
             <label for="outputFormat">Convert to</label>
             <select id="outputFormat">
@@ -48,18 +54,63 @@
                 <option value="PNG">PNG</option>
                 <option value="WEBP">WEBP</option>
                 <option value="PDF">PDF</option>
+                <option value="AVIF">AVIF</option>
             </select>
         </div>
 
+        <div class="extra-options">
+            <label for="smartGoal">Smart Convert recommendation</label>
+            <select id="smartGoal">
+                <option value="">Choose manually</option>
+                <option value="small">Smaller image file</option>
+                <option value="quality">Preserve quality</option>
+                <option value="transparency">Keep transparency</option>
+                <option value="document">Share as document</option>
+            </select>
+            <p id="smartReason" class="feature-hint" aria-live="polite"></p>
+            <label for="quality">Image quality (JPG / WEBP / AVIF): <span id="qualityValue">82</span>%</label>
+            <input id="quality" type="range" min="20" max="95" value="82">
+            <label for="targetKb">Optional size target (KB, lossy images only)</label>
+            <input id="targetKb" type="number" min="30" max="10000" placeholder="Leave blank for no target">
+        </div>
         <button type="button" id="convertButton" class="convert-button">
             Convert File
         </button>
 
+        </div>
+        <section id="batchPanel" class="tool-panel" hidden>
+            <h2>Batch image conversion</h2>
+            <p class="feature-hint">Choose up to 5 images, 10 MB each, 20 MB combined. Download a ZIP.</p>
+            <input id="batchFiles" type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.heic,.heif" multiple>
+            <label for="batchFormat">Convert all to</label>
+            <select id="batchFormat"><option>WEBP</option><option>JPG</option><option>PNG</option><option>PDF</option><option>AVIF</option></select>
+            <button id="batchConvert" class="convert-button" type="button">Convert batch</button>
+        </section>
+        <section id="pdfPanel" class="tool-panel" hidden>
+            <h2>PDF toolkit</h2>
+            <p class="feature-hint">Merge, split, extract, or rotate PDF pages.</p>
+            <label for="pdfOperation">Operation</label>
+            <select id="pdfOperation">
+                <option value="merge">Merge 2–5 PDFs</option>
+                <option value="split">Split PDF into individual files (ZIP)</option>
+                <option value="extract">Extract selected pages</option>
+                <option value="rotate">Rotate all pages</option>
+            </select>
+            <input id="pdfFiles" type="file" accept=".pdf" multiple>
+            <div id="pageSelection" hidden><label for="pdfPages">Pages (e.g. 1,3-5)</label><input id="pdfPages" value="1"></div>
+            <div id="rotationSelection" hidden><label for="pdfRotation">Rotate by</label><select id="pdfRotation"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+            <button id="pdfRun" type="button" class="convert-button">Run PDF tool</button>
+        </section>
         <p id="statusMessage" class="status-message" role="status"></p>
 
         <section id="resultSection" class="result-section" hidden>
             <h2>Conversion successful!</h2>
 
+            <p id="resultStats" class="feature-hint"></p>
+            <div id="comparison" class="comparison" hidden>
+                <div><h3>Original</h3><img id="originalPreview" alt="Original image"></div>
+                <div><h3>Converted</h3><img id="comparePreview" alt="Converted image"></div>
+            </div>
             <div id="previewContainer" hidden>
                 <h3>Converted File Preview</h3>
                 <img id="resultPreview" alt="Converted image preview">
