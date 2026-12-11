@@ -97,4 +97,3 @@ def test_multiple_page_pdf(tmp_path):
             "page_002.jpg",
             "page_003.jpg"
         ]
-
