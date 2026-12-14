@@ -24,6 +24,22 @@ let blobUrl = null;
 let resultFilename = "";
 let busy = false;
 
+
+// M32: Elapsed-time hints; the backend does not provide live percentage progress.
+function startLoadingFeedback(element, initialMessage) {
+  element.classList.add("is-loading");
+  element.textContent = initialMessage;
+  const timers = [
+    setTimeout(() => { element.textContent = "Still working… Larger files take longer."; }, 8000),
+    setTimeout(() => { element.textContent = "Server may be waking up. Keep this popup open until the download is ready."; }, 20000),
+  ];
+  return () => {
+    timers.forEach(clearTimeout);
+    element.classList.remove("is-loading");
+  };
+}
+// End M32 helper.
+
 function clearResult() {
   resultSection.hidden = true;
   preview.hidden = true;
@@ -115,7 +131,7 @@ convertBtn.addEventListener("click", async () => {
 
   clearResult();
   setBusy(true);
-  status.textContent = "Converting… The free server may need to wake up.";
+  const stopLoading = startLoadingFeedback(status, "Connecting and uploading…");
 
   try {
     const data = new FormData();
@@ -160,6 +176,7 @@ convertBtn.addEventListener("click", async () => {
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : "Conversion failed.";
   } finally {
+    stopLoading();
     setBusy(false);
   }
 });
