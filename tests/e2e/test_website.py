@@ -105,7 +105,7 @@ def test_batch_conversion_download(tmp_path):
     image2 = make_image("PNG", "green")
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=False)
+        browser = playwright.chromium.launch(headless=True)
 
         try:
             page = browser.new_page(
