@@ -1,0 +1,105 @@
+
+name: FileFlow Automated Tests
+
+on:
+  push:
+    branches:
+      - main
+      - "test/**"
+      - "feature/**"
+      - "security/**"
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-fileflow:
+    name: Python and Browser Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pytest playwright
+
+      - name: Install Chromium for Playwright
+        run: |
+          python -m playwright install --with-deps chromium
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/script.js
+          node --check extension/popup.js
+
+      - name: Run Python and API tests
+        run: |
+          python -m pytest tests/ --ignore=tests/e2e -v
+
+      - name: Start FileFlow and run browser tests
+        env:
+          FILEFLOW_USE_SUBPROCESS: "1"
+        run: |
+          set -e
+
+          python -m uvicorn api.server:app \
+            --host 127.0.0.1 \
+            --port 8000 > /tmp/fileflow-server.log 2>&1 &
+
+          SERVER_PID=$!
+
+          cleanup() {
+            kill "$SERVER_PID" 2>/dev/null || true
+          }
+
+          trap cleanup EXIT
+
+          echo "Checking FileFlow server startup..."
+
+          READY=0
+
+          for attempt in {1..30}; do
+            if curl --fail --silent \
+              http://127.0.0.1:8000/ > /dev/null; then
+              READY=1
+              break
+            fi
+
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "FileFlow server failed to start."
+            cat /tmp/fileflow-server.log
+            exit 1
+          fi
+
+          echo "FileFlow server is ready."
+
+          python -m pytest tests/e2e/ -v -s
+
+      - name: Upload server logs if tests fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fileflow-server-logs
+          path: /tmp/fileflow-server.log
+          if-no-files-found: ignore
+          retention-days: 7
