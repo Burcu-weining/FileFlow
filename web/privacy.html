@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+  <title>Privacy Policy — FileFlow</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f4fc; color: #252744; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 44px 18px; line-height: 1.65; }
+    main { width: min(780px, 100%); margin: 0 auto; background: white; border-radius: 24px; padding: clamp(24px, 5vw, 56px); box-shadow: 0 16px 50px rgba(38, 35, 80, 0.07); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 8px; line-height: 1.2; }
+    h2 { font-size: 1.15rem; margin: 30px 0 8px; }
+    p, li { color: #515575; }
+    .updated { color: #72769a; font-size: .9rem; }
+    .intro { margin-top: 24px; }
+    a { color: #5b4dcc; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #5b4dcc; outline-offset: 3px; }
+    .notice { padding: 14px 18px; border-left: 4px solid #6458dc; background: #f7f6ff; border-radius: 8px; }
+    .back { display: inline-block; margin-bottom: 20px; text-decoration: none; font-weight: 600; }
+    footer { margin-top: 36px; border-top: 1px solid #e9e8f4; padding-top: 15px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/web/">← Back to FileFlow</a>
+    <h1>Privacy Policy</h1>
+    <p class="updated">FileFlow · Last updated: December 14, 2026</p>
+    <p class="intro">This policy explains how FileFlow handles information when you use its public website and Chrome extension. FileFlow is an independent file-conversion project hosted at <a href="https://fileflow-k3e6.onrender.com/web/">fileflow-k3e6.onrender.com</a>.</p>
+
+    <h2>1. Files you choose to upload</h2>
+    <p>When you use FileFlow's website or Chrome extension to convert a file, the file is sent over HTTPS to FileFlow's server hosted by Render. The server reads it to perform your requested conversion. Depending on the feature, this can include image conversion, PDF processing, batch operations, and ZIP creation.</p>
+    <p>Uploaded files may contain personal or sensitive information. Please do not upload confidential documents to this public beta service.</p>
+
+    <h2>2. Why files are processed</h2>
+    <p>Uploaded files are used to carry out the conversion or document operation you request and return the result for download. FileFlow does not require an account for ordinary conversions.</p>
+
+    <h2>3. Temporary storage and deletion</h2>
+    <p>The conversion API is designed to place uploads and generated outputs in temporary server directories and clean up those directories after a response finishes or a handled error occurs. Some downloads may use temporary files until the response has been sent.</p>
+    <p>This is not a guarantee of immediate deletion in every circumstance. An unexpected process interruption, infrastructure failure, or server diagnostic logging can affect how long some information remains accessible to the hosting provider. FileFlow does not currently offer a user-accessible history or permanent storage for uploaded conversions.</p>
+
+    <h2>4. Technical data and service logs</h2>
+    <p>Like other hosted web services, FileFlow and its hosting infrastructure may process technical information needed to deliver and protect the service, such as IP addresses, request times, request paths, response status codes, and error information. FileFlow also uses IP-based request rate limiting to reduce abuse.</p>
+    <p>Hosting-provider logs may follow Render's own retention and operational practices. We do not promise that all request metadata is deleted at the same time as uploaded files.</p>
+
+    <h2>5. Chrome extension</h2>
+    <p>The Chrome extension sends only files you select for conversion, together with your chosen conversion settings, to the FileFlow API. Conversion results are returned to the popup for download. Closing the popup may clear its temporary state, including results that have not been downloaded.</p>
+    <p>The current extension is designed to request host access to FileFlow's server rather than general access to unrelated websites. Always review the permissions shown by Chrome when installing or updating an extension.</p>
+
+    <h2>6. Third-party processing</h2>
+    <p>Render provides the server hosting and infrastructure for FileFlow. Files and technical request data are processed through that infrastructure when you use online conversion features. Your browser and internet provider also handle network communications needed to deliver the service.</p>
+
+    <h2>7. Security and limitations</h2>
+    <p>FileFlow uses HTTPS and application safeguards such as upload-size limits, format checks, processing timeouts, and request rate limiting. No online service can guarantee absolute security. FileFlow remains a public beta, so avoid uploading documents that you would not want to entrust to a third-party-hosted conversion service.</p>
+
+    <h2>8. Children and sensitive information</h2>
+    <p>FileFlow is not designed to collect information from children. Please avoid submitting medical, financial, identity, or other sensitive documents through the public beta service.</p>
+
+    <h2>9. Updates to this policy</h2>
+    <p>This policy may change as FileFlow adds features or changes its hosting and data-handling practices. The date at the top indicates when this document was last updated.</p>
+
+    <h2>10. Questions</h2>
+    <p>For general questions about this policy or the project, you can open an issue in the <a href="https://github.com/Burcu-weining/FileFlow/issues">FileFlow GitHub repository</a>. GitHub issues are public; do not post private files, personal information, or sensitive details there.</p>
+
+    <p class="notice"><strong>Important:</strong> This policy describes FileFlow's current intended behavior based on the reviewed project code. Before representing this as a final legal privacy notice or submitting a Chrome Web Store listing, verify the deployed logging, third-party services, and retention settings.</p>
+    <footer><a href="/web/">Return to FileFlow</a></footer>
+  </main>
+</body>
+</html>
