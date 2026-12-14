@@ -34,3 +34,23 @@ button:disabled, select:disabled { opacity: .6; cursor: not-allowed; }
 footer { text-align: center; margin-top: 18px; display: flex; flex-direction: column; gap: 7px; }
 footer a { color: #5146bc; font-size: 12px; font-weight: 600; text-decoration: none; }
 footer small { font-size: 10px; color: #85879c; }
+
+
+/* M32: accessible indeterminate loading indicator (no fake progress percentage). */
+.is-loading::before {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.55em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.12em;
+  animation: fileflow-spin 0.9s linear infinite;
+}
+@keyframes fileflow-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-loading::before { animation: none; }
+}
+/* End M32 styles. */

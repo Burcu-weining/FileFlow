@@ -26,6 +26,26 @@ let converting = false;
 let originalUrl = null;
 
 
+
+// M32: Stage-based progress messages. These are elapsed-time hints, not a fake percentage.
+function startLoadingFeedback(element, initialMessage) {
+    element.classList.add("is-loading");
+    element.textContent = initialMessage;
+    const timers = [
+        setTimeout(() => {
+            element.textContent = "Still processing… Larger files can take longer.";
+        }, 8000),
+        setTimeout(() => {
+            element.textContent = "Still working… On free hosting, FileFlow may be waking up. Please keep this page open.";
+        }, 20000),
+    ];
+    return () => {
+        timers.forEach(clearTimeout);
+        element.classList.remove("is-loading");
+    };
+}
+// End M32 helper.
+
 function clearResult() {
     resultSection.hidden = true;
     document.getElementById("comparison").hidden = true;
@@ -173,6 +193,7 @@ convertButton.addEventListener("click", async () => {
         convertButton.textContent = "Convert File";
         return;
     }
+    const stopLoading = startLoadingFeedback(statusMessage, "Connecting and uploading…");
     const formData = new FormData();
     formData.append("file", selectedFile);
     formData.append("output_format", outputFormat.value);
@@ -249,6 +270,7 @@ convertButton.addEventListener("click", async () => {
     } catch (error) {
         statusMessage.textContent = error.message;
     } finally {
+        stopLoading();
         converting = false;
 
         convertButton.disabled = false;
@@ -297,6 +319,7 @@ async function advancedUpload(endpoint, files, extras, button) {
     statusMessage.textContent = 'Maximum 5 files, 10 MB each, 20 MB combined.';return;
   }
   clearResult(); button.disabled=true; statusMessage.textContent='Processing… The free server may be waking up.';
+  const stopLoading = startLoadingFeedback(statusMessage, "Connecting and uploading files…");
   const data=new FormData();
   files.forEach(f=>data.append('files',f));
   for (const [k,v] of Object.entries(extras)) if (v!=='' && v!==null) data.append(k,String(v));
@@ -316,7 +339,7 @@ async function advancedUpload(endpoint, files, extras, button) {
     resultSection.hidden = false;
     $ff('resultStats').textContent=`Result ${(blob.size/1024).toFixed(1)} KB`;
     statusMessage.textContent='';
-  } catch(err) {statusMessage.textContent=err.message;} finally {button.disabled=false;}
+  } catch(err) {statusMessage.textContent=err.message;} finally {stopLoading(); button.disabled=false;}
 }
 $ff('batchConvert').addEventListener('click',()=>advancedUpload(
   '/convert-batch',Array.from($ff('batchFiles').files),{output_format:$ff('batchFormat').value,quality:$ff('quality').value,target_kb:$ff('targetKb').value},$ff('batchConvert')));
