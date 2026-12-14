@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 from fastapi import Request
+from api.request_limits import UploadBodyLimitMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
@@ -21,10 +22,12 @@ from starlette.background import BackgroundTask
 from app.converter import convert_image, SUPPORTED_FORMATS
 from app.pdf_converter import convert_pdf
 from app.advanced import recommended_format
+from api.upload_validation import validate_upload_signature, InvalidFileContent
 
 
 # Create the FileFlow API
 app = FastAPI(title="FileFlow API")
+app.add_middleware(UploadBodyLimitMiddleware)
 # Rate limiting for conversion requests
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
@@ -144,7 +147,7 @@ def run_conversion(input_path, output_format):
 
         raise HTTPException(
             status_code=400,
-            detail=message[:500]
+            detail="The uploaded file could not be converted."
         )
         
         
@@ -270,6 +273,12 @@ def convert_file(
 
                 destination.write(chunk)
 
+        # Reject obvious extension/content mismatches before conversion.
+        try:
+            validate_upload_signature(input_path)
+        except InvalidFileContent as error:
+            raise HTTPException(400, str(error)) from error
+
         # Convert using the appropriate engine
         output_path = run_conversion(
             input_path,
@@ -278,7 +287,9 @@ def convert_file(
 
         output_path = Path(output_path)
 
-        # Validate the converted output
+        # Validate the converted output is inside this request directory.
+        if output_path.resolve().parent != folder.resolve():
+            raise HTTPException(500, "Invalid conversion output location.")
         if not output_path.is_file():
             raise HTTPException(
                 status_code=500,
@@ -336,7 +347,7 @@ def convert_file(
         # Handle invalid or corrupted files
         raise HTTPException(
             status_code=400,
-            detail=str(error)
+            detail="The uploaded file could not be converted."
         ) from error
 
     finally:
@@ -369,10 +380,11 @@ def _advanced_job(spec, folder):
     except subprocess.TimeoutExpired as exc:
         raise HTTPException(504, 'Conversion timed out after 25 seconds.') from exc
     if result.returncode == 2:
-        detail = result.stderr.removeprefix('VALIDATION: ').strip()[:500]
-        raise HTTPException(400, detail or 'Invalid input.')
+        raise HTTPException(400, 'One or more files could not be processed.')
     if result.returncode == 3:
         raise HTTPException(503, 'Conversion exceeded available memory.')
+    if result.returncode == 4:
+        raise HTTPException(413, 'Converted batch exceeds the 50 MB output limit.')
     if result.returncode != 0:
         raise HTTPException(500, 'Conversion failed in the processing worker.')
     output = Path(result.stdout.strip()).resolve()
@@ -400,6 +412,10 @@ def _save_upload(upload, folder, number, extensions, max_bytes, budget):
                 destination.write(chunk)
         if not total:
             raise HTTPException(400, 'Empty files are not supported.')
+        try:
+            validate_upload_signature(path)
+        except InvalidFileContent as error:
+            raise HTTPException(400, str(error)) from error
         return path
     finally:
         upload.file.close()

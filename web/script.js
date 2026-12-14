@@ -311,7 +311,9 @@ async function advancedUpload(endpoint, files, extras, button) {
     const extension=response.headers.get('content-type')?.includes('zip')?'zip':'pdf';
     downloadButton.href=resultUrl;
     downloadButton.download=endpoint==='/convert-batch'?'fileflow_batch.zip':`fileflow_${extras.operation}.${extension}`;
-    noPreview.hidden=false; resultSection.hidden=false;
+    noPreviewMessage.hidden = false;
+    previewContainer.hidden = true;
+    resultSection.hidden = false;
     $ff('resultStats').textContent=`Result ${(blob.size/1024).toFixed(1)} KB`;
     statusMessage.textContent='';
   } catch(err) {statusMessage.textContent=err.message;} finally {button.disabled=false;}

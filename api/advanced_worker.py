@@ -13,17 +13,31 @@ from app.advanced import convert_advanced
 from app.pdf_tools import pdf_operation, split_pdf_pages
 
 
+MAX_BATCH_OUTPUT_BYTES = 50 * 1024 * 1024
+
+
+class OutputLimitExceeded(Exception):
+    pass
+
+
 def perform_job(spec):
     folder = Path(spec['folder'])
     files = [folder / f for f in spec['files']]
     mode = spec['mode']
     if mode == 'batch':
         out_path = folder / 'converted_files.zip'
+        total_uncompressed = 0
         with ZipFile(out_path, 'w', ZIP_DEFLATED) as archive:
             for i, path in enumerate(files, 1):
                 converted = convert_advanced(path, spec['format'], spec['quality'], spec['target_kb'])
+                total_uncompressed += converted.stat().st_size
+                if total_uncompressed > MAX_BATCH_OUTPUT_BYTES:
+                    raise OutputLimitExceeded('Converted output exceeds 50 MB.')
                 # Number prefixes avoid collisions for duplicate basenames.
                 archive.write(converted, arcname=f'{i:02d}_{path.stem}{converted.suffix}')
+                if out_path.stat().st_size > MAX_BATCH_OUTPUT_BYTES:
+                    raise OutputLimitExceeded('ZIP output exceeds 50 MB.')
+                converted.unlink()
         return out_path
     if mode == 'image':
         return convert_advanced(files[0], spec['format'], spec['quality'], spec['target_kb'])
@@ -43,6 +57,9 @@ def main():
         result = perform_job(spec)
         print(result, flush=True)
         return 0
+    except OutputLimitExceeded:
+        print('RESOURCE: Converted output exceeds 50 MB.', file=sys.stderr)
+        return 4
     except MemoryError:
         print('RESOURCE: Memory limit exceeded.', file=sys.stderr)
         return 3

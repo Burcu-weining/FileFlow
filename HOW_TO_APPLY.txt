@@ -1,0 +1,27 @@
+FileFlow — M29 request-limit hang fix
+
+This replaces the spooling/replay middleware with a streaming ASGI receive wrapper.
+It counts bytes as Starlette reads the body; body-size checks happen before
+multipart parsing completes. An oversized body raises a custom exception and
+produces HTTP 413.
+
+On Mac from your project directory and security branch:
+  cd ~/fileflow
+  git branch --show-current
+  git status
+
+Stop any stuck pytest terminal via VS Code trash icon, then open new terminal.
+Unzip this ZIP from Downloads into the project:
+  unzip -o ~/Downloads/FileFlow-M29-Hang-Fix.zip -d ~/fileflow
+
+Test:
+  source .venv/bin/activate
+  python -m pytest tests/test_rate_limit.py -vv -s
+  python -m pytest tests/test_request_limits.py -vv
+  python -m pytest tests/ -q
+
+If any test hangs, stop and report which one. Do not merge to main yet.
+
+Note: prior request-limit test had a fake no-op ASGI app that never read the
+body; the new test uses a fake receiver that consumes it, consistent with
+streaming middleware behavior.
